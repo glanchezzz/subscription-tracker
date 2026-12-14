@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#205443">
+  <title>Subscription Ledger · Recurring expenses</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to ledger</a>
+  <header class="masthead">
+    <a class="wordmark" href="./" aria-label="Subscription Ledger home"><span aria-hidden="true" class="monogram">sl</span> subscription ledger<span aria-hidden="true">.</span></a>
+    <span class="workspace-label">A PERSONAL EXPENSE REGISTER</span>
+    <span class="local-tag">Saved in this browser</span>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="page-intro"><div><p class="eyebrow">THE RECURRING REGISTER</p><h1>Know what comes around.</h1><p class="intro-copy">A clear record of the subscriptions you keep, pause, and pay for.</p></div><span class="edition" aria-hidden="true">YOUR EVERYDAY<br>LEDGER</span></div>
+    <p id="message" class="message" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="insights"></div>
+    <div class="workspace">
+      <section class="editor" aria-labelledby="editorTitle">
+        <div class="section-kicker">THE ENTRY DESK</div><h2 id="editorTitle">Add a subscription</h2><p class="section-intro">Record the amount per billing cycle. Your anchor date keeps renewals on schedule.</p>
+        <form id="subscriptionForm">
+          <label for="name">Subscription name</label><input id="name" name="name" required maxlength="120" autocomplete="off" placeholder="e.g. Music, storage, a good read">
+          <div class="field-pair"><div><label for="amount">Amount per cycle</label><input id="amount" name="amount" required inputmode="decimal" autocomplete="off" placeholder="9.99" aria-describedby="amountHelp"></div><div><label for="currency">Currency</label><select id="currency" name="currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="UYU">UYU</option></select></div></div>
+          <p id="amountHelp" class="field-help">Use a decimal point and up to two decimal places.</p>
+          <label for="cycle">Billing cycle</label><select id="cycle" name="cycle"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select>
+          <label for="anchor">Billing anchor date</label><input type="date" id="anchor" name="anchor" required aria-describedby="anchorHelp"><p id="anchorHelp" class="field-help">A known billing date. Future renewals follow this date and cycle.</p>
+          <label for="status">Subscription status</label><select id="status" name="status"><option value="active">Active</option><option value="paused">Paused</option></select>
+          <p id="formError" class="form-error" role="alert"></p>
+          <div class="form-actions"><button id="saveButton" type="submit" class="button">Add to ledger</button><button id="cancelEdit" type="button" class="text-button" hidden>Cancel edit</button></div>
+        </form>
+        <p class="privacy-note">Your entries stay in this browser. No bank connection, automatic charges, or account required.</p>
+      </section>
+      <section class="ledger" aria-labelledby="ledgerTitle">
+        <div class="ledger-heading"><div><p class="section-kicker">ONGOING COMMITMENTS</p><h2 id="ledgerTitle">Your subscriptions</h2></div><button id="exportCsv" type="button" class="button outline" disabled title="Export available after report module is added">Export CSV</button></div>
+        <div class="filter-bar"><div class="search-wrap"><label for="search">Find a subscription</label><input type="search" id="search" placeholder="Search by name" autocomplete="off"></div><div><label for="statusFilter">Show status</label><select id="statusFilter"><option value="all">All entries</option><option value="active">Active</option><option value="paused">Paused</option></select></div><div><label for="horizon">Next renewal</label><select id="horizon"><option value="all">Any time</option><option value="7">Next 7 days</option><option value="30">Next 30 days</option></select></div></div>
+        <p id="resultCount" class="result-count" aria-live="polite"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Subscription entries, scroll horizontally on small screens"><table><caption class="sr-only">Subscription costs, billing cycles, status, and next renewal dates</caption><thead><tr><th scope="col">Subscription</th><th scope="col">Cost / cycle</th><th scope="col">Next renewal</th><th scope="col">Status</th><th scope="col">Manage</th></tr></thead><tbody id="ledgerRows"></tbody></table></div>
+        <div id="emptyState" class="empty-state"><div class="empty-mark" aria-hidden="true">—</div><h3>A clean page, ready to begin.</h3><p>Add your first subscription at the entry desk.</p></div>
+      </section>
+    </div>
+  </main>
+  <footer><span>SUBSCRIPTION LEDGER <span aria-hidden="true">/</span> Small expenses, clearly kept.</span><span>Browser storage is device-specific. Export a copy before clearing it.</span></footer>
+  <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteDescription"><form method="dialog"><p class="eyebrow">REVIEW THIS ENTRY</p><h2 id="deleteTitle">Remove subscription?</h2><p id="deleteDescription"></p><p class="field-help">This removes the saved record only. It does not cancel the subscription with its provider.</p><div class="dialog-actions"><button type="submit" value="cancel" class="button outline" autofocus>Keep subscription</button><button type="button" id="confirmDelete" class="button danger">Remove record</button></div></form></dialog>
+</body>
+</html>
