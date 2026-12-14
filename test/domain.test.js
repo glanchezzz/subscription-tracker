@@ -25,3 +25,9 @@ test('ledger rejects duplicate IDs, invalid enums and malformed records without 
  for(const patch of [{currency:'BTC'},{cycle:'weekly'},{status:'unknown'},{id:'<script>'},{name:' '}])assert.throws(()=>validateSubscription({...item,...patch}));
  const frozen=Object.freeze({...item,name:' Demo '});assert.equal(validateSubscription(frozen).name,'Demo');assert.equal(frozen.name,' Demo ');
 });
+
+test('final supported anchor year may produce a valid next-year occurrence',()=>{
+ const final={...item,anchor:'2199-12-01'};const next=nextRenewal(final,'2199-12-02');
+ assert.equal(next,'2200-01-01');assert.equal(daysBetween('2199-12-02',next),30);
+ assert.throws(()=>validateSubscription({...item,anchor:'2200-01-01'}),/2199/);
+});

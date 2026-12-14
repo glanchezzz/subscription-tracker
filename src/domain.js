@@ -4,7 +4,7 @@ export function parseDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('Use a valid date (YYYY-MM-DD).');
   const [year, month, day] = value.split('-').map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
-  if (year < 1900 || year > 2199 || date.toISOString().slice(0,10) !== value) throw new Error('Date must be valid and between 1900 and 2199.');
+  if (year < 1900 || year > 9999 || date.toISOString().slice(0,10) !== value) throw new Error('Date must be valid and between 1900 and 9999.');
   return date;
 }
 export function localDate(date = new Date()) {
@@ -21,12 +21,13 @@ export function parseAmount(text) {
 export function validateSubscription(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Invalid subscription.');
   if (typeof input.id !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(input.id)) throw new Error('Invalid subscription ID.');
-  if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 120) throw new Error('Name must contain 1–120 characters.');
+  if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 120) throw new Error('Name must contain 1â€“120 characters.');
   if (!Number.isSafeInteger(input.amountCents) || input.amountCents < 0 || input.amountCents > 100000000) throw new Error('Invalid price in cents.');
   if (!CURRENCIES.includes(input.currency)) throw new Error('Choose USD, EUR or UYU.');
   if (!['monthly','yearly'].includes(input.cycle)) throw new Error('Choose a monthly or yearly cycle.');
   if (!['active','paused'].includes(input.status)) throw new Error('Choose active or paused.');
   parseDate(input.anchor);
+  if (input.anchor > "2199-12-31") throw new Error("Billing anchors must be no later than 2199.");
   return {id:input.id,name:input.name.trim(),amountCents:input.amountCents,currency:input.currency,cycle:input.cycle,anchor:input.anchor,status:input.status};
 }
 export function validateLedger(records) {

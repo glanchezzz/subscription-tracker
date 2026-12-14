@@ -1,3 +1,4 @@
+import {renderInsights,downloadCsv} from './insights.js';
 import { validateSubscription, parseAmount, nextRenewal, localDate, daysBetween } from "./domain.js";
 import { readLedger, saveLedger } from "./store.js";
 
@@ -93,6 +94,8 @@ function renewalLabel(record, today) {
 
 function render() {
   const today = localDate();
+  renderInsights($("insights"),records,today);
+  $("exportCsv").disabled = readOnly;
   const query = $("search").value.trim().toLocaleLowerCase();
   const status = $("statusFilter").value;
   const horizon = $("horizon").value;
@@ -205,3 +208,9 @@ try {
   message(`Browser storage is unavailable. ${errorText(error)} Saving is disabled.`, true);
 }
 render();
+
+$("exportCsv").addEventListener("click", () => {
+  if (readOnly) return;
+  try { downloadCsv(records,localDate());message('CSV exported. It includes all saved records, regardless of filters.'); }
+  catch (error) { message(errorText(error),true); }
+});
