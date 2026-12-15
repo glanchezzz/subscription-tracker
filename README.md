@@ -18,7 +18,7 @@ The development server listens only on loopback and serves an explicit set of ap
 
 - Add, edit, pause and remove subscriptions with validated prices, currencies and billing anchors.
 - Prices are integer cents; USD, EUR and UYU remain separate. Monthly and yearly cycles preserve the original anchor: January 31 clamps in February then returns to March 31; February 29 annual renewals return in leap years.
-- Search names, filter active/paused records, and see next renewals within seven or thirty days.
+- Search names without accent/case differences, filter active/paused records, and see next renewals within seven or thirty days. Entries default to next renewal first (paused last), with a name-order option. Sorting changes the view, never stored order. After saving, the app tells you when current filters hide the entry.
 - Review monthly equivalents by currency. Annual prices are divided over twelve months, rounded once per currency; these are estimates, not upcoming bills.
 - The thirty-day summary includes **only the next scheduled charge per active service**, not every possible charge in that interval. A short month can contain two monthly charges; this view is not a complete cash-flow forecast.
 - Export every saved record to CSV regardless of current filters. Formula-like names are prefixed with an apostrophe for spreadsheet safety. CSV is an export; use the JSON backup for a restorable copy.

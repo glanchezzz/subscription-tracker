@@ -21,7 +21,7 @@ export function parseAmount(text) {
 export function validateSubscription(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Invalid subscription.');
   if (typeof input.id !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(input.id)) throw new Error('Invalid subscription ID.');
-  if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 120) throw new Error('Name must contain 1â€“120 characters.');
+  if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 120) throw new Error('Name must contain 1–120 characters.');
   if (!Number.isSafeInteger(input.amountCents) || input.amountCents < 0 || input.amountCents > 100000000) throw new Error('Invalid price in cents.');
   if (!CURRENCIES.includes(input.currency)) throw new Error('Choose USD, EUR or UYU.');
   if (!['monthly','yearly'].includes(input.cycle)) throw new Error('Choose a monthly or yearly cycle.');

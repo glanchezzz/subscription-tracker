@@ -1,3 +1,4 @@
+import {selectRecords} from './view.js';
 import {createBackup,parseBackup,MAX_BACKUP_BYTES} from './backup.js';
 import {renderInsights,downloadCsv} from './insights.js';
 import { validateSubscription, parseAmount, nextRenewal, localDate, daysBetween } from "./domain.js";
@@ -102,16 +103,7 @@ function render() {
   const query = $("search").value.trim().toLocaleLowerCase();
   const status = $("statusFilter").value;
   const horizon = $("horizon").value;
-  const filtered = records.filter((record) => {
-    if (!record.name.toLocaleLowerCase().includes(query)) return false;
-    if (status !== "all" && record.status !== status) return false;
-    if (horizon !== "all") {
-      if (record.status !== "active") return false;
-      const distance = daysBetween(today, nextRenewal(record, today));
-      if (distance < 0 || distance > Number(horizon)) return false;
-    }
-    return true;
-  });
+  const filtered = selectRecords(records,{query,status,horizon,sort:$("sortOrder").value},today);
   const rows = $("ledgerRows");
   rows.replaceChildren();
   for (const record of filtered) {
@@ -149,6 +141,7 @@ function render() {
   $("emptyState").hidden = filtered.length !== 0;
   $("emptyState").querySelector("h3").textContent = records.length ? "Nothing on this page matches." : "A clean page, ready to begin.";
   $("emptyState").querySelector("p").textContent = records.length ? "Try another name, status, or renewal window." : "Add your first subscription at the entry desk.";
+  return filtered;
 }
 
 form.addEventListener("submit", (event) => {
@@ -169,8 +162,8 @@ form.addEventListener("submit", (event) => {
     const wasEditing = Boolean(editingId);
     commit(nextRecords);
     resetEditor();
-    render();
-    message(wasEditing ? "Changes saved in this browser." : "Subscription added to your ledger.");
+    const visible = render().some(record => record.id === candidate.id);
+    message((wasEditing ? "Changes saved in this browser." : "Subscription added to your ledger.") + (visible ? "" : " This entry is hidden by your current filters."));
     $("name").focus();
   } catch (error) {
     $("formError").textContent = `${errorText(error)} Your draft is still here. If another tab changed the ledger, copy your draft before reloading.`;
@@ -178,7 +171,7 @@ form.addEventListener("submit", (event) => {
 });
 
 $("cancelEdit").addEventListener("click", () => { resetEditor(); $("name").focus(); });
-for (const id of ["search", "statusFilter", "horizon"]) $(id).addEventListener(id === "search" ? "input" : "change", render);
+for (const id of ["search", "statusFilter", "horizon", "sortOrder"]) $(id).addEventListener(id === "search" ? "input" : "change", render);
 $("deleteDialog").addEventListener("close", () => { deletingId = null; });
 $("confirmDelete").addEventListener("click", () => {
   if (readOnly || !deletingId) return;

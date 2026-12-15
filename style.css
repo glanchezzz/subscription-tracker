@@ -84,3 +84,5 @@ dialog p { line-height: 1.7; font-size: 14px; }
 #insights{border-bottom:1px solid var(--line);margin-bottom:30px;padding-bottom:22px}#insights h2{font-size:25px}#insights>p{font-size:13px;line-height:1.7;color:var(--muted);max-width:850px}#insights .currency-summary{font-weight:600;color:var(--green);font-variant-numeric:tabular-nums;border-left:3px solid var(--green);padding-left:15px;margin-top:15px}
 
 .backup-tools{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}.backup-tools h3{font-size:23px}.backup-tools p{font-size:12px;line-height:1.7;color:var(--muted)}.backup-tools input[type=file]{font-size:12px;padding:8px;max-width:100%}
+
+.sort-control{display:flex;align-items:center;gap:15px;margin-top:18px}.sort-control label{margin:0;white-space:nowrap}.sort-control select{width:auto;max-width:220px}
