@@ -1,3 +1,4 @@
+import {createBackup,parseBackup,MAX_BACKUP_BYTES} from './backup.js';
 import {renderInsights,downloadCsv} from './insights.js';
 import { validateSubscription, parseAmount, nextRenewal, localDate, daysBetween } from "./domain.js";
 import { readLedger, saveLedger } from "./store.js";
@@ -50,9 +51,9 @@ function resetEditor() {
   editorBaseline = draftSignature();
 }
 
-function commit(nextRecords) {
+function commit(nextRecords, expectedSnapshot = snapshot) {
   // Persist first: a failed write must not make unsaved changes look successful.
-  const saved = saveLedger(storage, nextRecords, snapshot);
+  const saved = saveLedger(storage, nextRecords, expectedSnapshot);
   records = saved.records;
   snapshot = saved.snapshot;
 }
@@ -96,6 +97,8 @@ function render() {
   const today = localDate();
   renderInsights($("insights"),records,today);
   $("exportCsv").disabled = readOnly;
+  $("exportJson").disabled = readOnly;
+  $("importJson").disabled = readOnly;
   const query = $("search").value.trim().toLocaleLowerCase();
   const status = $("statusFilter").value;
   const horizon = $("horizon").value;
@@ -213,4 +216,33 @@ $("exportCsv").addEventListener("click", () => {
   if (readOnly) return;
   try { downloadCsv(records,localDate());message('CSV exported. It includes all saved records, regardless of filters.'); }
   catch (error) { message(errorText(error),true); }
+});
+
+$("exportJson").addEventListener("click", () => {
+  if (readOnly) return;
+  try {
+    const latest = readLedger(storage);
+    if (latest.error) throw new Error(latest.error);
+    if (latest.snapshot !== snapshot) throw new Error('The ledger changed in another tab. Reload before exporting a current backup.');
+    const url=URL.createObjectURL(new Blob([createBackup(records)],{type:'application/json;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download=`subscription-ledger-${localDate()}.json`;
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    message('Restorable JSON backup downloaded. Keep it private and safe.');
+  } catch (error) { message(errorText(error),true); }
+});
+$("importJson").addEventListener("change", async event => {
+  const file=event.target.files?.[0];
+  if(!file) return;
+  try {
+    if(readOnly) throw new Error('Storage is read-only; no import was performed.');
+    if(file.size>MAX_BACKUP_BYTES)throw new Error('Backup exceeds the 1 MiB limit.');
+    const text=await file.text();
+    const importSnapshot=snapshot;
+    const result=parseBackup(text,records);
+    if(!window.confirm(`Import ${result.added} new records? ${result.skipped} existing IDs will be kept (${result.conflicts} conflicting versions). Your saved records and editor draft are preserved.`))return;
+    commit(result.records,importSnapshot);
+    render();
+    message(`Import complete: ${result.added} added, ${result.skipped} skipped, ${result.conflicts} conflicts kept unchanged. Your editor draft is preserved.`);
+  } catch(error) { message(`Nothing imported. ${errorText(error)}`,true); }
+  finally {event.target.value='';}
 });

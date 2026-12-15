@@ -32,6 +32,13 @@
           <p id="formError" class="form-error" role="alert"></p>
           <div class="form-actions"><button id="saveButton" type="submit" class="button">Add to ledger</button><button id="cancelEdit" type="button" class="text-button" hidden>Cancel edit</button></div>
         </form>
+        <section class="backup-tools" aria-labelledby="backupTitle">
+          <h3 id="backupTitle">Take your ledger with you</h3>
+          <p>JSON restores records in another browser. Imports add new IDs and preserve existing records.</p>
+          <button id="exportJson" type="button" class="button outline">Download JSON backup</button>
+          <label for="importJson">Import JSON backup (up to 1 MiB)</label>
+          <input id="importJson" type="file" accept=".json,application/json">
+        </section>
         <p class="privacy-note">Your entries stay in this browser. No bank connection, automatic charges, or account required.</p>
       </section>
       <section class="ledger" aria-labelledby="ledgerTitle">

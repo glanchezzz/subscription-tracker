@@ -21,7 +21,11 @@ The development server listens only on loopback and serves an explicit set of ap
 - Search names, filter active/paused records, and see next renewals within seven or thirty days.
 - Review monthly equivalents by currency. Annual prices are divided over twelve months, rounded once per currency; these are estimates, not upcoming bills.
 - The thirty-day summary includes **only the next scheduled charge per active service**, not every possible charge in that interval. A short month can contain two monthly charges; this view is not a complete cash-flow forecast.
-- Export every saved record to CSV regardless of current filters. Formula-like names are prefixed with an apostrophe for spreadsheet safety. CSV is an export, not a restorable backup yet.
+- Export every saved record to CSV regardless of current filters. Formula-like names are prefixed with an apostrophe for spreadsheet safety. CSV is an export; use the JSON backup for a restorable copy.
+
+## Restorable backups
+
+Download a versioned JSON backup before changing browser, origin or computer. The file includes the entire saved ledger, regardless of visible filters. Import validates the whole file (up to 1 MiB and 500 records), previews new/skipped/conflicting IDs, and merges in one guarded write only after confirmation. Existing IDs always win, including conflicting versions; equal names with different IDs remain separate subscriptions. Failed imports preserve saved data and editor drafts. JSON files may contain private service names and prices: keep downloaded copies private.
 
 ## Local data and limits
 
@@ -42,4 +46,4 @@ The ledger supports 500 subscriptions, names up to 120 characters, billing ancho
 
 Dependency-free tests cover exact cents, invalid dates, month ends/leap years, boundary years, immutable CRUD persistence, blocked/corrupt/quota/stale storage, currency-separated reports, CSV quoting/formula handling, and HTTP server boundaries. No Ruby/Le Wagon or global configuration changes are required.
 
-Browser visual/end-to-end verification is pending; no browser was controlled during this batch. See [BACKLOG.md](BACKLOG.md) for the next useful work: restorable JSON backups, better renewal review, and release verification. This is an initial working local app, not a connected billing service.
+Browser visual/end-to-end verification is pending; no browser was controlled during this batch. See [BACKLOG.md](BACKLOG.md) for the next useful work: better renewal review, complete date-range forecasts, and release verification. This is an initial working local app, not a connected billing service.
