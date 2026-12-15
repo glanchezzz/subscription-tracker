@@ -1,3 +1,4 @@
+import {forecastCharges} from './forecast.js';
 import {selectRecords} from './view.js';
 import {createBackup,parseBackup,MAX_BACKUP_BYTES} from './backup.js';
 import {renderInsights,downloadCsv} from './insights.js';
@@ -97,6 +98,7 @@ function renewalLabel(record, today) {
 function render() {
   const today = localDate();
   renderInsights($("insights"),records,today);
+  renderForecast();
   $("exportCsv").disabled = readOnly;
   $("exportJson").disabled = readOnly;
   $("importJson").disabled = readOnly;
@@ -188,6 +190,37 @@ $("confirmDelete").addEventListener("click", () => {
     message(`${errorText(error)} Nothing was removed. Reload to review changes from other tabs.`, true);
   }
 });
+
+const forecastToday=localDate();
+$("forecastStart").value=forecastToday;
+const forecastEnd=new Date(`${forecastToday}T00:00:00Z`);
+forecastEnd.setUTCDate(forecastEnd.getUTCDate()+30);
+$("forecastEnd").value=forecastEnd.toISOString().slice(0,10);
+
+function renderForecast() {
+  const target=$("forecastResults");target.replaceChildren();
+  try {
+    const result=forecastCharges(records,$("forecastStart").value,$("forecastEnd").value);
+    const intro=element('p',`${result.charges.length} scheduled charges in this inclusive date range. ${result.charges.length>50?'Showing the first 50 below; totals include every charge.':''}`);
+    target.append(intro);
+    for(const total of result.totals){
+      const money=new Intl.NumberFormat('en',{style:'currency',currency:total.currency,currencyDisplay:'code'}).format(total.amountCents/100);
+      target.append(element('p',`${money} across ${total.count} charges`,'currency-summary'));
+    }
+    if(!result.charges.length){target.append(element('p','No active subscription charges fall in this range.'));return;}
+    const scroll=element('div',undefined,'table-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Forecast charges, scroll horizontally on small screens');
+    const table=element('table');table.append(element('caption','Scheduled charges · active subscriptions only'));
+    const head=element('thead');const header=element('tr');
+    for(const title of ['Date','Subscription','Charge']){const cell=element('th',title);cell.scope='col';header.append(cell);}
+    head.append(header);table.append(head);const body=element('tbody');
+    for(const charge of result.charges.slice(0,50)){
+      const row=element('tr');const cost=new Intl.NumberFormat('en',{style:'currency',currency:charge.currency,currencyDisplay:'code'}).format(charge.amountCents/100);
+      row.append(element('td',charge.date),element('td',charge.name),element('td',cost));body.append(row);
+    }
+    table.append(body);scroll.append(table);target.append(scroll);
+  } catch(error){target.append(element('p',errorText(error),'form-error'));}
+}
+$("forecastForm").addEventListener('submit',event=>{event.preventDefault();renderForecast();});
 
 resetEditor();
 try {

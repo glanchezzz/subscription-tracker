@@ -20,8 +20,12 @@ The development server listens only on loopback and serves an explicit set of ap
 - Prices are integer cents; USD, EUR and UYU remain separate. Monthly and yearly cycles preserve the original anchor: January 31 clamps in February then returns to March 31; February 29 annual renewals return in leap years.
 - Search names without accent/case differences, filter active/paused records, and see next renewals within seven or thirty days. Entries default to next renewal first (paused last), with a name-order option. Sorting changes the view, never stored order. After saving, the app tells you when current filters hide the entry.
 - Review monthly equivalents by currency. Annual prices are divided over twelve months, rounded once per currency; these are estimates, not upcoming bills.
-- The thirty-day summary includes **only the next scheduled charge per active service**, not every possible charge in that interval. A short month can contain two monthly charges; this view is not a complete cash-flow forecast.
+- The thirty-day summary includes **only the next scheduled charge per active service**, not every possible charge in that interval. A short month can contain two monthly charges; this summary is not a complete cash-flow forecast. Use **Plan a date range** for every scheduled charge.
 - Export every saved record to CSV regardless of current filters. Formula-like names are prefixed with an apostrophe for spreadsheet safety. CSV is an export; use the JSON backup for a restorable copy.
+
+## Date-range forecast
+
+Choose an inclusive range of up to 366 days. The forecast counts every monthly/yearly occurrence from the original billing anchor, so February 1 and March 1 both count when a 30-day range contains both dates. Paused subscriptions are excluded; future anchors do not create earlier charges. Totals are exact cents, kept separate by currency. The table shows at most 50 charges for readability; totals include all occurrences. This assumes stored prices and statuses remain unchanged, and does not predict provider price changes or actual bank settlement dates.
 
 ## Restorable backups
 
@@ -46,4 +50,4 @@ The ledger supports 500 subscriptions, names up to 120 characters, billing ancho
 
 Dependency-free tests cover exact cents, invalid dates, month ends/leap years, boundary years, immutable CRUD persistence, blocked/corrupt/quota/stale storage, currency-separated reports, CSV quoting/formula handling, and HTTP server boundaries. No Ruby/Le Wagon or global configuration changes are required.
 
-Browser visual/end-to-end verification is pending; no browser was controlled during this batch. See [BACKLOG.md](BACKLOG.md) for the next useful work: better renewal review, complete date-range forecasts, and release verification. This is an initial working local app, not a connected billing service.
+Browser visual/end-to-end verification is pending; no browser was controlled during this batch. See [BACKLOG.md](BACKLOG.md) for the next useful work: lifecycle/demo fixtures, browser verification, and final local release review. This is an initial working local app, not a connected billing service.

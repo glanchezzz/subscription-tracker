@@ -50,6 +50,16 @@
         <div id="emptyState" class="empty-state"><div class="empty-mark" aria-hidden="true">—</div><h3>A clean page, ready to begin.</h3><p>Add your first subscription at the entry desk.</p></div>
       </section>
     </div>
+    <section class="forecast-section" aria-labelledby="forecastTitle">
+      <p class="section-kicker">EVERY SCHEDULED CHARGE</p><h2 id="forecastTitle">Plan a date range</h2>
+      <p>Unlike the next-charge summary above, this forecast counts every scheduled renewal in the range, including multiple monthly charges. Both dates are included; choose up to 366 days. Paused services are excluded and currencies stay separate. It assumes prices and status stay as saved.</p>
+      <form id="forecastForm" class="forecast-form">
+        <div><label for="forecastStart">From</label><input id="forecastStart" type="date" required min="1900-01-01" max="9999-12-31"></div>
+        <div><label for="forecastEnd">Through (included)</label><input id="forecastEnd" type="date" required min="1900-01-01" max="9999-12-31"></div>
+        <button type="submit" class="button outline">Review scheduled charges</button>
+      </form>
+      <div id="forecastResults" role="status" aria-live="polite" aria-atomic="true"></div>
+    </section>
   </main>
   <footer><span>SUBSCRIPTION LEDGER <span aria-hidden="true">/</span> Small expenses, clearly kept.</span><span>Browser storage is device-specific. Export a copy before clearing it.</span></footer>
   <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteDescription"><form method="dialog"><p class="eyebrow">REVIEW THIS ENTRY</p><h2 id="deleteTitle">Remove subscription?</h2><p id="deleteDescription"></p><p class="field-help">This removes the saved record only. It does not cancel the subscription with its provider.</p><div class="dialog-actions"><button type="submit" value="cancel" class="button outline" autofocus>Keep subscription</button><button type="button" id="confirmDelete" class="button danger">Remove record</button></div></form></dialog>

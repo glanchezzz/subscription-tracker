@@ -86,3 +86,5 @@ dialog p { line-height: 1.7; font-size: 14px; }
 .backup-tools{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}.backup-tools h3{font-size:23px}.backup-tools p{font-size:12px;line-height:1.7;color:var(--muted)}.backup-tools input[type=file]{font-size:12px;padding:8px;max-width:100%}
 
 .sort-control{display:flex;align-items:center;gap:15px;margin-top:18px}.sort-control label{margin:0;white-space:nowrap}.sort-control select{width:auto;max-width:220px}
+
+.forecast-section{border-top:2px solid var(--green);margin-top:42px;padding-top:28px}.forecast-section>p{color:var(--muted);font-size:14px;line-height:1.7;max-width:900px}.forecast-form{display:flex;flex-wrap:wrap;gap:20px;align-items:end;margin:22px 0}.forecast-form label{margin-top:0}.forecast-form input{min-width:160px}#forecastResults>p{font-size:14px;line-height:1.7}.forecast-section table caption{text-align:left;padding:18px 0;font-size:14px;font-weight:600}.forecast-section td{overflow-wrap:anywhere}

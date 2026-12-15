@@ -11,9 +11,9 @@
 
 ## Next meaningful batches
 
-- Versioned JSON backup and validated import/merge with preview and data-loss safeguards; CSV currently cannot restore a notebook.
-- Sort renewal review by due date, and improve focus and filtering behavior after edits/removals.
-- A complete date-range cash-flow forecast that counts every charge, distinctly labeled from the current next-charge view.
+- [x] Versioned JSON backup with validated merge, conflict preview and guarded persistence.
+- [x] Sort renewal review by due date/name without mutating saved order; announce when filters hide a saved entry.
+- [x] Inclusive date-range forecast counts every scheduled charge, distinct from next-charge review; bounded table and complete per-currency totals.
 - Reproducible lifecycle fixtures and browser visual/end-to-end verification when appropriate.
 - Final setup/privacy/architecture review and local completion decision. Do not add features indefinitely to meet a calendar or commit count.
 
