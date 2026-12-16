@@ -3,7 +3,7 @@ import {selectRecords} from './view.js';
 import {createBackup,parseBackup,MAX_BACKUP_BYTES} from './backup.js';
 import {renderInsights,downloadCsv} from './insights.js';
 import { validateSubscription, parseAmount, nextRenewal, localDate, daysBetween } from "./domain.js";
-import { readLedger, saveLedger } from "./store.js";
+import { readLedger, saveLedger, readOriginalLedger, assertEditUnchanged, STORAGE_KEY } from "./store.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("subscriptionForm");
@@ -15,6 +15,7 @@ let readOnly = false;
 let editingId = null;
 let deletingId = null;
 let editorBaseline = null;
+let editingSource = null;
 
 function draftSignature() {
   return JSON.stringify(controls.map((id) => $(id).value));
@@ -38,13 +39,25 @@ function element(tag, text, className) {
 
 function setReadOnly() {
   readOnly = true;
-  for (const id of [...controls, "saveButton"]) $(id).disabled = true;
-  $("cancelEdit").hidden = true;
+  $("saveButton").disabled = true;
+  $("cancelEdit").hidden = editingId === null;
+}
+
+function reloadSavedEntries() {
+  try {
+    storage=window.localStorage;
+    const loaded=readLedger(storage);
+    records=loaded.records;snapshot=loaded.snapshot;readOnly=Boolean(loaded.error);
+    $("saveButton").disabled=readOnly;
+    render();
+    message(loaded.error || 'Saved entries reloaded. Your editor draft is preserved; changed edit sources must be reopened.',readOnly);
+  } catch(error) {setReadOnly();render();message(errorText(error),true);}
 }
 
 function resetEditor() {
   form.reset();
   editingId = null;
+  editingSource = null;
   $("anchor").value = localDate();
   $("editorTitle").textContent = "Add a subscription";
   $("saveButton").textContent = "Add to ledger";
@@ -65,6 +78,7 @@ function editRecord(record) {
   if (editingId === record.id) { $("name").focus(); return; }
   if (editorBaseline !== draftSignature() && !window.confirm("Discard your unsaved draft and edit this subscription?")) return;
   editingId = record.id;
+  editingSource = {...record};
   $("name").value = record.name;
   $("amount").value = (record.amountCents / 100).toFixed(2);
   for (const key of ["currency", "cycle", "anchor", "status"]) $(key).value = record[key];
@@ -102,6 +116,7 @@ function render() {
   $("exportCsv").disabled = readOnly;
   $("exportJson").disabled = readOnly;
   $("importJson").disabled = readOnly;
+  $("downloadOriginal").hidden = !readOnly;
   const query = $("search").value.trim().toLocaleLowerCase();
   const status = $("statusFilter").value;
   const horizon = $("horizon").value;
@@ -151,6 +166,7 @@ form.addEventListener("submit", (event) => {
   if (readOnly) return;
   $("formError").textContent = "";
   try {
+    if(editingId)assertEditUnchanged(records,editingId,editingSource);
     const candidate = validateSubscription({
       id: editingId || crypto.randomUUID(),
       name: $("name").value,
@@ -271,4 +287,21 @@ $("importJson").addEventListener("change", async event => {
     message(`Import complete: ${result.added} added, ${result.skipped} skipped, ${result.conflicts} conflicts kept unchanged. Your editor draft is preserved.`);
   } catch(error) { message(`Nothing imported. ${errorText(error)}`,true); }
   finally {event.target.value='';}
+});
+
+$("reloadSaved").addEventListener('click',reloadSavedEntries);
+$("downloadOriginal").addEventListener('click',()=>{
+  try {
+    const raw=readOriginalLedger(storage);
+    if(raw===null)throw new Error('There is no saved source text to download.');
+    const url=URL.createObjectURL(new Blob([raw],{type:'text/plain;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='subscription-ledger-original.txt';
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    message('Original saved text downloaded unchanged. It may contain private information.');
+  } catch(error){message(errorText(error),true);}
+});
+window.addEventListener('storage',event=>{
+  if(event.storageArea===storage&&(event.key===STORAGE_KEY||event.key===null)) {
+    message('Saved entries changed in another tab. Reload saved entries to review them; your editor draft will be kept.');
+  }
 });

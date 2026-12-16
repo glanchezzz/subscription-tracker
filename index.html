@@ -35,6 +35,8 @@
         <section class="backup-tools" aria-labelledby="backupTitle">
           <h3 id="backupTitle">Take your ledger with you</h3>
           <p>JSON restores records in another browser. Imports add new IDs and preserve existing records.</p>
+          <button id="reloadSaved" type="button" class="button outline">Reload saved entries</button>
+          <button id="downloadOriginal" type="button" class="button outline" hidden>Download original saved text</button>
           <button id="exportJson" type="button" class="button outline">Download JSON backup</button>
           <label for="importJson">Import JSON backup (up to 1 MiB)</label>
           <input id="importJson" type="file" accept=".json,application/json">

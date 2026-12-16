@@ -88,3 +88,5 @@ dialog p { line-height: 1.7; font-size: 14px; }
 .sort-control{display:flex;align-items:center;gap:15px;margin-top:18px}.sort-control label{margin:0;white-space:nowrap}.sort-control select{width:auto;max-width:220px}
 
 .forecast-section{border-top:2px solid var(--green);margin-top:42px;padding-top:28px}.forecast-section>p{color:var(--muted);font-size:14px;line-height:1.7;max-width:900px}.forecast-form{display:flex;flex-wrap:wrap;gap:20px;align-items:end;margin:22px 0}.forecast-form label{margin-top:0}.forecast-form input{min-width:160px}#forecastResults>p{font-size:14px;line-height:1.7}.forecast-section table caption{text-align:left;padding:18px 0;font-size:14px;font-weight:600}.forecast-section td{overflow-wrap:anywhere}
+
+.backup-tools button{margin:5px 0;width:100%}
