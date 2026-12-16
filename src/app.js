@@ -4,7 +4,7 @@ import {selectRecords} from './view.js';
 import {createBackup,parseBackup,MAX_BACKUP_BYTES} from './backup.js';
 import {renderInsights,downloadCsv} from './insights.js';
 import { validateSubscription, parseAmount, nextRenewal, localDate, daysBetween } from "./domain.js";
-import { readLedger, saveLedger, readOriginalLedger, assertEditUnchanged, STORAGE_KEY } from "./store.js";
+import { readLedger, saveLedger, readOriginalLedger, assertEditUnchanged, assertLedgerFresh, STORAGE_KEY } from "./store.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("subscriptionForm");
@@ -259,16 +259,14 @@ render();
 
 $("exportCsv").addEventListener("click", () => {
   if (readOnly) return;
-  try { downloadCsv(records,localDate());message('CSV exported. It includes all saved records, regardless of filters.'); }
+  try { assertLedgerFresh(storage,snapshot);downloadCsv(records,localDate());message('CSV exported. It includes all saved records, regardless of filters.'); }
   catch (error) { message(errorText(error),true); }
 });
 
 $("exportJson").addEventListener("click", () => {
   if (readOnly) return;
   try {
-    const latest = readLedger(storage);
-    if (latest.error) throw new Error(latest.error);
-    if (latest.snapshot !== snapshot) throw new Error('The ledger changed in another tab. Reload before exporting a current backup.');
+    assertLedgerFresh(storage,snapshot);
     const url=URL.createObjectURL(new Blob([createBackup(records)],{type:'application/json;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download=`subscription-ledger-${localDate()}.json`;
     document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -312,9 +310,7 @@ window.addEventListener('storage',event=>{
 $("exportForecast").addEventListener('click',()=>{
   if(readOnly)return;
   try{
-    const latest=readLedger(storage);
-    if(latest.error)throw new Error(latest.error);
-    if(latest.snapshot!==snapshot)throw new Error('Saved entries changed. Reload before exporting the current forecast.');
+    assertLedgerFresh(storage,snapshot);
     const start=$("forecastStart").value,end=$("forecastEnd").value;
     const csv=forecastCsv(records,start,end);
     const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));

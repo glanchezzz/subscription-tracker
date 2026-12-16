@@ -1,22 +1,24 @@
-# Subscription Ledger backlog
+# Subscription Ledger release scope
 
-## Delivered
+## Delivered core local implementation
 
-- [x] Exact integer-cent prices and independent currency groups.
-- [x] Anchor-preserving monthly/yearly recurrence with leap/month-end tests.
-- [x] Local add/edit/pause/remove workflows and draft protection.
-- [x] Full-ledger validation, atomic persistence and stale/corrupt storage safeguards.
-- [x] Distinct paper/green register layout, responsive table and accessible form/dialog.
-- [x] Search/status/renewal filters, next-charge summaries and safe CSV export.
+- [x] Exact cents and separate supported currencies.
+- [x] Monthly/yearly anchor-preserving date arithmetic with leap/month-end boundaries.
+- [x] Add/edit/pause/remove with draft protection and guarded atomic persistence.
+- [x] Stale/corrupt/quota safeguards, explicit reload, preserved edit drafts and original-text recovery.
+- [x] Paper/green responsive register, semantic forms/dialogs and name/status/renewal filters.
+- [x] Renewal/name sorting without changing saved order; hidden-save feedback.
+- [x] Validated versioned JSON backup/merge with conflict preview and existing-ID protection.
+- [x] Monthly equivalents and next-charge summaries with currencies separate.
+- [x] Complete inclusive date-range forecast, bounded preview and full charge CSV export.
+- [x] Spreadsheet-safe CSV quoting and freshness checks for structured exports.
+- [x] Fictional demo fixture, lifecycle tests, walkthrough, privacy/setup and architecture documentation.
 
-## Next meaningful batches
+## Deferred boundaries
 
-- [x] Versioned JSON backup with validated merge, conflict preview and guarded persistence.
-- [x] Sort renewal review by due date/name without mutating saved order; announce when filters hide a saved entry.
-- [x] Inclusive date-range forecast counts every scheduled charge, distinct from next-charge review; bounded table and complete per-currency totals.
-- Reproducible lifecycle fixtures and browser visual/end-to-end verification when appropriate.
-- Final setup/privacy/architecture review and local completion decision. Do not add features indefinitely to meet a calendar or commit count.
+- Browser visual/end-to-end verification remains pending; no UI test results are claimed.
+- No public hosting, accounts, payments, bank links, provider cancellation or automatic notifications.
+- localStorage stale checks are optimistic, not a simultaneous-writer lock. Prefer one editing tab.
+- Forecasts assume prices/status remain as saved; they do not predict provider changes or settlement dates.
 
-## Boundaries
-
-No bank links, provider cancellation, payments, accounts, automatic notifications or hosting purchases. Preserve global Ruby/Le Wagon/system settings. Current data is browser-local; no sync is claimed.
+Core implementation is complete; advance the approved portfolio queue. Do not manufacture more features or commits. Reopen this project for an observed defect, requested feature or the explicit browser-verification gap. Preserve Ruby/Le Wagon and global settings.

@@ -31,3 +31,9 @@ export function assertEditUnchanged(records,id,original) {
     throw new Error('This subscription changed since editing began. Copy your draft and cancel before editing the current version.');
   }
 }
+
+export function assertLedgerFresh(storage,expectedSnapshot) {
+  const current=readLedger(storage);
+  if(current.error)throw new Error(current.error);
+  if(current.snapshot!==expectedSnapshot)throw new Error('Saved entries changed. Reload saved entries before exporting current data.');
+}

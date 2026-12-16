@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readLedger,saveLedger,readOriginalLedger,assertEditUnchanged,STORAGE_KEY} from '../src/store.js';
+import {readLedger,saveLedger,readOriginalLedger,assertEditUnchanged,assertLedgerFresh,STORAGE_KEY} from '../src/store.js';
 const item={id:'demo',name:'Demo',amountCents:1234,currency:'USD',cycle:'monthly',anchor:'2026-12-16',status:'active'};
 function memory(){const map=new Map();return {map,getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value)};}
 test('original corrupt data can be retrieved verbatim without modifying storage',()=>{
@@ -20,4 +20,11 @@ test('reloaded changed or removed edit sources reject rather than overwriting ne
  const original=Object.freeze(item);assert.throws(()=>assertEditUnchanged([{...item,amountCents:999}],item.id,original),/changed/);
  assert.throws(()=>assertEditUnchanged([],item.id,original),/removed/);assertEditUnchanged([item],item.id,original);
  const unrelated={...item,id:'other'};assertEditUnchanged([item,unrelated],item.id,original);
+});
+
+test('all structured exports can reject stale and corrupt snapshots without changing stored data',()=>{
+ const store=memory();const first=saveLedger(store,[item],null);assertLedgerFresh(store,first.snapshot);
+ const second=saveLedger(store,[{...item,name:'Changed'}],first.snapshot);
+ assert.throws(()=>assertLedgerFresh(store,first.snapshot),/changed/);assert.equal(store.getItem(STORAGE_KEY),second.snapshot);
+ store.map.set(STORAGE_KEY,'{bad');assert.throws(()=>assertLedgerFresh(store,second.snapshot),/cannot be read/);assert.equal(readOriginalLedger(store),'{bad');
 });

@@ -46,8 +46,8 @@ The ledger supports 500 subscriptions, names up to 120 characters, billing ancho
 3. Pause the reading record: it remains in the table but disappears from active totals and renewal-horizon filters.
 4. Edit the music price, cancel an edit, search its name and export the full ledger. Downloaded CSV can include private names: store it appropriately.
 
-## Validation and remaining scope
+## Validation and local release
 
 Dependency-free tests cover exact cents, invalid dates, month ends/leap years, boundary years, immutable CRUD persistence, blocked/corrupt/quota/stale storage, currency-separated reports, CSV quoting/formula handling, and HTTP server boundaries. No Ruby/Le Wagon or global configuration changes are required.
 
-Browser visual/end-to-end verification is pending; no browser was controlled during this batch. See [BACKLOG.md](BACKLOG.md) for the next useful work: lifecycle/demo fixtures, browser verification, and final local release review. This is an initial working local app, not a connected billing service.
+The core local implementation is complete. Try the fictional [demo backup](docs/demo-backup.json) with the [walkthrough](docs/WALKTHROUGH.md); lifecycle tests exercise the same fixture entirely in memory. Read [architecture and release boundaries](docs/ARCHITECTURE.md) for storage, date math and privacy decisions. Browser visual/end-to-end verification remains explicitly deferred; no user browser was controlled for this release. See [BACKLOG.md](BACKLOG.md) for deferred work.

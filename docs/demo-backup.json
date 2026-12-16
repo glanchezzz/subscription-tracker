@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "records": [
+    {"id":"demo-cloud","name":"Paper Cloud (fictional)","amountCents":499,"currency":"USD","cycle":"monthly","anchor":"2024-01-31","status":"active"},
+    {"id":"demo-language","name":"Language Garden (fictional)","amountCents":8400,"currency":"EUR","cycle":"yearly","anchor":"2024-02-29","status":"active"},
+    {"id":"demo-library","name":"Local Library Club (fictional)","amountCents":35000,"currency":"UYU","cycle":"monthly","anchor":"2026-12-15","status":"active"},
+    {"id":"demo-music","name":"Quiet Radio (fictional)","amountCents":799,"currency":"USD","cycle":"monthly","anchor":"2026-11-01","status":"paused"}
+  ]
+}
