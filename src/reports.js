@@ -1,3 +1,4 @@
+import {forecastCharges} from './forecast.js';
 import {validateLedger,nextRenewal,daysBetween} from './domain.js';
 export function renewalSummary(records,today) {
   const groups = new Map();
@@ -19,5 +20,12 @@ function cell(value) {
 export function ledgerCsv(records,today) {
   const rows=[['Name','Amount','Currency','Cycle','First renewal anchor','Status','Next renewal']];
   for(const record of validateLedger(records))rows.push([record.name,(record.amountCents/100).toFixed(2),record.currency,record.cycle,record.anchor,record.status,record.status==='active'?nextRenewal(record,today):'']);
+  return rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
+}
+
+export function forecastCsv(records,startISO,endISO) {
+  const {charges}=forecastCharges(records,startISO,endISO);
+  const rows=[['Date','Subscription','Amount','Currency']];
+  for(const charge of charges)rows.push([charge.date,charge.name,(charge.amountCents/100).toFixed(2),charge.currency]);
   return rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
 }

@@ -1,3 +1,4 @@
+import {forecastCsv} from './reports.js';
 import {forecastCharges} from './forecast.js';
 import {selectRecords} from './view.js';
 import {createBackup,parseBackup,MAX_BACKUP_BYTES} from './backup.js';
@@ -215,8 +216,10 @@ $("forecastEnd").value=forecastEnd.toISOString().slice(0,10);
 
 function renderForecast() {
   const target=$("forecastResults");target.replaceChildren();
+  $("exportForecast").disabled=true;
   try {
     const result=forecastCharges(records,$("forecastStart").value,$("forecastEnd").value);
+    $("exportForecast").disabled=readOnly;
     const intro=element('p',`${result.charges.length} scheduled charges in this inclusive date range. ${result.charges.length>50?'Showing the first 50 below; totals include every charge.':''}`);
     target.append(intro);
     for(const total of result.totals){
@@ -305,3 +308,19 @@ window.addEventListener('storage',event=>{
     message('Saved entries changed in another tab. Reload saved entries to review them; your editor draft will be kept.');
   }
 });
+
+$("exportForecast").addEventListener('click',()=>{
+  if(readOnly)return;
+  try{
+    const latest=readLedger(storage);
+    if(latest.error)throw new Error(latest.error);
+    if(latest.snapshot!==snapshot)throw new Error('Saved entries changed. Reload before exporting the current forecast.');
+    const start=$("forecastStart").value,end=$("forecastEnd").value;
+    const csv=forecastCsv(records,start,end);
+    const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download=`subscription-charges-${start}-through-${end}.csv`;
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    message('Forecast CSV exported with every charge in the selected range, including rows beyond the preview.');
+  }catch(error){message(errorText(error),true);}
+});
+for(const id of ['forecastStart','forecastEnd'])$(id).addEventListener('input',()=>{$("exportForecast").disabled=true;});

@@ -25,7 +25,7 @@ The development server listens only on loopback and serves an explicit set of ap
 
 ## Date-range forecast
 
-Choose an inclusive range of up to 366 days. The forecast counts every monthly/yearly occurrence from the original billing anchor, so February 1 and March 1 both count when a 30-day range contains both dates. Paused subscriptions are excluded; future anchors do not create earlier charges. Totals are exact cents, kept separate by currency. The table shows at most 50 charges for readability; totals include all occurrences. This assumes stored prices and statuses remain unchanged, and does not predict provider price changes or actual bank settlement dates.
+Choose an inclusive range of up to 366 days. The forecast counts every monthly/yearly occurrence from the original billing anchor, so February 1 and March 1 both count when a 30-day range contains both dates. Paused subscriptions are excluded; future anchors do not create earlier charges. Totals are exact cents, kept separate by currency. The table shows at most 50 charges for readability; totals include all occurrences. **Export every forecast charge (CSV)** downloads the entire selected range, with one row per date/service and separate amount/currency fields. Review the range after changing its dates before exporting. Formula-like service names are neutralized for spreadsheets. This assumes stored prices and statuses remain unchanged, and does not predict provider price changes or actual bank settlement dates.
 
 ## Restorable backups
 
